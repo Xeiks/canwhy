@@ -75,6 +75,10 @@ TEST(Analyzer, UnderstandsUdsOverIsoTp) {
               Kinds{finding_kind::kNegativeResponse});
 }
 
+TEST(Analyzer, AnyFrameTellsThatAnAnswerIsLate) {
+    EXPECT_EQ(kindsOf(analyze("(1.0) can0 7E0#0322F190\n" + kAnyFrameLater).findings), Kinds{finding_kind::kNoAnswer});
+}
+
 TEST(Analyzer, TakesAdditionalIsoTpPairs) {
     const std::string log = "(1.0) can0 6F1#0322F190\n(1.1) can0 612#037F2231\n";
     EXPECT_TRUE(analyze(log).findings.empty());
@@ -115,10 +119,8 @@ TEST(Analyzer, AFrameWithoutATimestampTakesTheTimeBefore) {
 }
 
 TEST(Analyzer, SmallStepsBackInTimeAreTolerated) {
-    EXPECT_EQ(analyze(kFirstFrame + "(0.999) can0 7E8#300000\n(1.001) can0 7E0#210708090A0B0C0D\n"
-                                    "(1.002) can0 7E0#220E0F1011121314\n")
-                  .summary.problems,
-              0U);
+    EXPECT_TRUE(analyze("(1.000) can0 7E8#100862F190414243\n(0.999) can0 7E0#300000\n(1.001) can0 7E8#214445\n")
+                    .findings.empty());
 }
 
 TEST(Analyzer, AStepBackByMoreThanASecondStartsANewRecording) {

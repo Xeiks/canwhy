@@ -157,6 +157,7 @@ TEST_F(KernelIsoTp, RebuildsTheSameBytes) {
         Bytes received;
         ASSERT_EQ(receiver.receive(received), 0);
         ASSERT_EQ(received, sent.back());
+        recording.catchUp();
     }
     const IsoTpOutcome outcome = followIsoTp(recording.stop());
     ASSERT_EQ(outcome.messages.size(), sent.size());
@@ -367,6 +368,7 @@ class KernelJ1939 : public testing::Test {
             }
             // Both ends live in one kernel, which refuses a new transfer until the acknowledgement has gone through.
             std::this_thread::sleep_for(100ms);
+            recording.catchUp();
         }
         J1939Outcome outcome = followJ1939(recording.stop());
         std::ranges::sort(sent);

@@ -9,6 +9,8 @@
 #include <sys/wait.h>
 #include <unistd.h>
 
+#include <algorithm>
+#include <array>
 #include <cerrno>
 #include <cstdio>
 #include <format>
@@ -82,10 +84,11 @@ Recording::Recording(const char* interface) : markers_(interface), log_(std::tmp
     posix_spawn_file_actions_t actions;
     posix_spawn_file_actions_init(&actions);
     posix_spawn_file_actions_adddup2(&actions, ::fileno(log_), STDOUT_FILENO);
-    std::string arguments[] = {"candump", "-L", "-r", std::to_string(kLargeBuffer), interface};
-    char* argv[] = {arguments[0].data(), arguments[1].data(), arguments[2].data(),
-                    arguments[3].data(), arguments[4].data(), nullptr};
-    errno = ::posix_spawnp(&candump_, "candump", &actions, nullptr, argv, environ);
+    // -d adds a line when candump was too slow and lost frames, which the tests then fail to read.
+    std::string arguments[] = {"candump", "-L", "-d", "-r", std::to_string(kLargeBuffer), interface};
+    std::array<char*, std::size(arguments) + 1> argv{};
+    std::ranges::transform(arguments, argv.begin(), [](std::string& argument) { return argument.data(); });
+    errno = ::posix_spawnp(&candump_, "candump", &actions, nullptr, argv.data(), environ);
     posix_spawn_file_actions_destroy(&actions);
     check(errno == 0, "candump");
     waitForMarker(kStartMarker);
@@ -96,6 +99,8 @@ Recording::~Recording() {
     ::waitpid(candump_, nullptr, 0);
     std::fclose(log_);
 }
+
+void Recording::catchUp() { waitForMarker(kEndMarker); }
 
 std::string Recording::stop() { return waitForMarker(kEndMarker); }
 

@@ -63,6 +63,9 @@ class Recording {
     Recording(const Recording&) = delete;
     Recording& operator=(const Recording&) = delete;
 
+    // Waits until candump has written everything that was sent so far. It loses frames when it falls far behind.
+    void catchUp();
+
     // Returns the log, once everything that was sent so far is in it.
     std::string stop();
 
