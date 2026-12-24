@@ -33,6 +33,9 @@ inline constexpr std::string_view kBlockSizeIgnored = "isotp-block-size-ignored"
 inline constexpr std::string_view kSeparationTimeIgnored = "isotp-stmin-ignored";
 inline constexpr std::string_view kInterrupted = "isotp-interrupted";
 inline constexpr std::string_view kOverflow = "isotp-overflow";
+inline constexpr std::string_view kNoAnswer = "uds-no-answer";
+inline constexpr std::string_view kNoAnswerAfterPending = "uds-no-answer-after-pending";
+inline constexpr std::string_view kNegativeResponse = "uds-negative-response";
 inline constexpr std::string_view kRecordingEnds = "recording-ends";
 }  // namespace finding_kind
 

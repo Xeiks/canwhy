@@ -4,15 +4,12 @@
 #include <cstddef>
 #include <optional>
 
+#include "text.hpp"
+
 namespace canwhy {
 namespace {
 
 constexpr std::size_t kMaxInterfaceLength = 15;  // IFNAMSIZ in linux/if.h without the final zero
-constexpr std::size_t kStandardIdDigits = 3;
-constexpr std::size_t kExtendedIdDigits = 8;
-constexpr std::uint32_t kMaxStandardId = 0x7FF;
-constexpr std::uint32_t kMaxExtendedId = 0x1FFFFFFF;
-constexpr std::uint32_t kErrorFrameFlag = 0x20000000;  // CAN_ERR_FLAG in linux/can.h
 
 constexpr std::size_t kMaxSecondsDigits = 12;  // keeps microseconds far from the limit of 64 bits
 constexpr std::size_t kMicrosecondDigits = 6;
@@ -78,24 +75,21 @@ bool takeTimestamp(std::string_view& text, Frame& frame) {
     return frame.timed;
 }
 
-// DataFrame or OtherFrame when the identifier is valid.
-LineKind parseId(std::string_view digits, CanId& id) {
+// An error frame has the flag of linux/can.h in its identifier.
+bool isErrorFrame(std::string_view digits) {
+    constexpr std::uint32_t kErrorFlag = 0x20000000;
+    constexpr std::uint32_t kErrorClasses = 0x1FFFFFFF;
+    constexpr std::size_t kDigits = 8;
     const auto value = parseNumber<std::uint32_t>(digits, 16);
-    if (!value) {
-        return LineKind::Malformed;
-    }
-    if (digits.size() == kStandardIdDigits && *value <= kMaxStandardId) {
-        id = {*value, false};
+    return digits.size() == kDigits && value && (*value & ~kErrorClasses) == kErrorFlag;
+}
+
+LineKind parseId(std::string_view digits, CanId& id) {
+    if (const auto parsed = parseCanId(digits)) {
+        id = *parsed;
         return LineKind::DataFrame;
     }
-    if (digits.size() == kExtendedIdDigits && *value <= kMaxExtendedId) {
-        id = {*value, true};
-        return LineKind::DataFrame;
-    }
-    if (digits.size() == kExtendedIdDigits && *value <= (kErrorFrameFlag | kMaxExtendedId)) {
-        return LineKind::OtherFrame;
-    }
-    return LineKind::Malformed;
+    return isErrorFrame(digits) ? LineKind::OtherFrame : LineKind::Malformed;
 }
 
 bool appendByte(std::string_view digits, Frame& frame) {

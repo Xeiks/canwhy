@@ -17,9 +17,12 @@ endif()
 
 add_library(canwhy_core
     src/iso_tp.cpp
+    src/iso_tp_addresses.cpp
     src/line_reader.cpp
     src/log_line.cpp
     src/text.cpp
+    src/uds.cpp
+    src/uds_names.cpp
 )
 target_include_directories(canwhy_core PUBLIC src)
 
@@ -27,9 +30,11 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(canwhy_tests
+    tests/iso_tp_addresses_test.cpp
     tests/iso_tp_test.cpp
     tests/line_reader_test.cpp
     tests/log_line_test.cpp
+    tests/uds_test.cpp
 )
 target_link_libraries(canwhy_tests PRIVATE canwhy_core GTest::gtest_main)
 gtest_discover_tests(canwhy_tests)
