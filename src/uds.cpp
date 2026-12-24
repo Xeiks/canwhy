@@ -138,11 +138,12 @@ void UdsConversations::reportUnanswered(const Expectation& expectation, const st
     const std::string who = conversation(expectation.tester, expectation.ecu);
     const std::vector<Frame> frames = known({expectation.request, expectation.pending});
     if (expectation.pending) {
-        report_({finding_kind::kNoAnswerAfterPending, Severity::Problem, who,
-                 std::format("The ECU asked for more time for {} (code 0x78) and then did not answer {}. It is stuck, "
-                             "has restarted, or takes longer than the default limit.",
-                             service, when),
-                 frames});
+        report_(
+            {finding_kind::kNoAnswerAfterPending, Severity::Problem, who,
+             std::format("The ECU answered {} with \"response pending\" (code 0x78), but the real answer did not come "
+                         "{}. The ECU is stuck, has restarted, or needs longer than the default limit.",
+                         service, when),
+             frames});
     } else if (isFunctional(expectation.tester)) {
         report_({finding_kind::kNoAnswer, Severity::Note, who,
                  std::format("No ECU answered {} {}. ECUs may keep quiet when they don't support a request that went "

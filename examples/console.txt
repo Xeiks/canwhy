@@ -1,0 +1,8 @@
+  can0  7E0   [8]  03 22 F1 90 CC CC CC CC
+  can0  7E8   [8]  10 14 62 F1 90 54 45 53
+  can0  7E0   [8]  30 01 00 CC CC CC CC CC
+  can0  7E8   [8]  21 54 56 49 4E 30 30 30
+  can0  7E8   [8]  22 30 30 30 30 30 30 31
+  can0  7E0   [8]  02 27 01 CC CC CC CC CC
+  can0  7E0   [8]  02 27 01 CC CC CC CC CC
+  can0  7E8   [8]  03 7F 27 37 AA AA AA AA

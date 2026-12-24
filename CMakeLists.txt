@@ -19,18 +19,25 @@ add_library(canwhy_core
     src/address_claims.cpp
     src/analyzer.cpp
     src/bus.cpp
+    src/cli_options.cpp
     src/iso_tp.cpp
     src/iso_tp_addresses.cpp
     src/j1939_id.cpp
     src/j1939_transport.cpp
     src/line_reader.cpp
     src/log_line.cpp
+    src/report.cpp
     src/text.cpp
     src/trouble_codes.cpp
     src/uds.cpp
     src/uds_names.cpp
 )
 target_include_directories(canwhy_core PUBLIC src)
+find_package(nlohmann_json REQUIRED)
+target_link_libraries(canwhy_core PUBLIC nlohmann_json::nlohmann_json)
+
+add_executable(canwhy src/main.cpp)
+target_link_libraries(canwhy PRIVATE canwhy_core)
 
 enable_testing()
 find_package(GTest REQUIRED)
@@ -38,13 +45,41 @@ include(GoogleTest)
 add_executable(canwhy_tests
     tests/address_claims_test.cpp
     tests/analyzer_test.cpp
+    tests/cli_options_test.cpp
     tests/iso_tp_addresses_test.cpp
     tests/iso_tp_test.cpp
     tests/j1939_transport_test.cpp
     tests/line_reader_test.cpp
     tests/log_line_test.cpp
+    tests/report_test.cpp
     tests/trouble_codes_test.cpp
     tests/uds_test.cpp
 )
 target_link_libraries(canwhy_tests PRIVATE canwhy_core GTest::gtest_main)
 gtest_discover_tests(canwhy_tests)
+
+# The binary itself, the way a user runs it.
+function(add_cli_test name script)
+    add_test(NAME Cli.${name} COMMAND sh -c "${script}" WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}/examples)
+    set_tests_properties(Cli.${name} PROPERTIES ENVIRONMENT "CANWHY=$<TARGET_FILE:canwhy>")
+endfunction()
+add_cli_test(ProblemsHaveTheirOwnExitCode [[$CANWHY diagnostics.log; test $? -eq 1]])
+add_cli_test(AHealthyLogEndsWithZero [[head -9 diagnostics.log | $CANWHY -]])
+add_cli_test(ExplainsTheExamples
+             [[for kind in uds-negative-response isotp-wrong-sequence uds-no-answer-after-pending isotp-no-flow-control
+               do $CANWHY diagnostics.log | grep -F "$kind" || exit 1; done
+               for kind in j1939-trouble-codes j1939-missing-packet j1939-timeout j1939-aborted j1939-address-conflict
+               do $CANWHY truck.log | grep -F "$kind" || exit 1; done]])
+add_cli_test(ReadsTheConsoleFormat [[$CANWHY console.txt | grep -F '8 frames, 3 problems, 0 notes']])
+add_cli_test(PrintsAJsonObjectPerLine
+             [[$CANWHY --json truck.log | python3 -c '
+import json, sys
+objects = [json.loads(line) for line in sys.stdin]
+problems = sum(o.get("severity") == "problem" for o in objects)
+assert problems > 0 and objects[-1]["type"] == "summary" and objects[-1]["problems"] == problems']])
+add_cli_test(FollowsOtherIdentifiers
+             [[printf 'can0 6F1 [4] 03 22 F1 90\ncan0 612 [4] 03 7F 22 31\n' | $CANWHY --isotp 6F1:612 -; test $? -eq 1]])
+add_cli_test(BadUsageFails [[$CANWHY --nonsense; test $? -eq 2]])
+add_cli_test(AMissingLogFails [[$CANWHY missing.log; test $? -eq 2]])
+add_cli_test(ADirectoryIsNoLog [[$CANWHY . 2>&1 | grep -F 'cannot read']])
+add_cli_test(SomethingElseIsNoLog [[$CANWHY ../CMakeLists.txt; test $? -eq 2]])
