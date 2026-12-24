@@ -16,6 +16,7 @@ if(CANWHY_SANITIZE)
 endif()
 
 add_library(canwhy_core
+    src/address_claims.cpp
     src/iso_tp.cpp
     src/iso_tp_addresses.cpp
     src/j1939_id.cpp
@@ -23,6 +24,7 @@ add_library(canwhy_core
     src/line_reader.cpp
     src/log_line.cpp
     src/text.cpp
+    src/trouble_codes.cpp
     src/uds.cpp
     src/uds_names.cpp
 )
@@ -32,11 +34,13 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(canwhy_tests
+    tests/address_claims_test.cpp
     tests/iso_tp_addresses_test.cpp
     tests/iso_tp_test.cpp
     tests/j1939_transport_test.cpp
     tests/line_reader_test.cpp
     tests/log_line_test.cpp
+    tests/trouble_codes_test.cpp
     tests/uds_test.cpp
 )
 target_link_libraries(canwhy_tests PRIVATE canwhy_core GTest::gtest_main)

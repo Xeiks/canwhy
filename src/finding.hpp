@@ -41,6 +41,8 @@ inline constexpr std::string_view kRepeatedPacket = "j1939-repeated-packet";
 inline constexpr std::string_view kTransportTimeout = "j1939-timeout";
 inline constexpr std::string_view kAborted = "j1939-aborted";
 inline constexpr std::string_view kReplaced = "j1939-replaced";
+inline constexpr std::string_view kAddressConflict = "j1939-address-conflict";
+inline constexpr std::string_view kTroubleCodes = "j1939-trouble-codes";
 inline constexpr std::string_view kRecordingEnds = "recording-ends";
 }  // namespace finding_kind
 
