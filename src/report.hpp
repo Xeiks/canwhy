@@ -17,4 +17,7 @@ std::string toText(const Summary& summary);
 nlohmann::json toJson(std::string_view interface, const Finding& finding);
 nlohmann::json toJson(const Summary& summary);
 
+// Text without line breaks. Bytes that are not UTF-8 are replaced, an interface name can hold anything.
+std::string toLine(const nlohmann::json& value);
+
 }  // namespace canwhy

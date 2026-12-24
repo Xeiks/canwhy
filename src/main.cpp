@@ -19,7 +19,7 @@ constexpr int kFailureStatus = 2;
 Summary analyze(std::istream& input, const CliOptions& options) {
     Analyzer analyzer(IsoTpAddresses(options.isoTpPairs), [&options](std::string_view interface, const Finding& found) {
         if (options.json) {
-            std::cout << toJson(interface, found) << '\n';
+            std::cout << toLine(toJson(interface, found)) << '\n';
         } else {
             std::cout << toText(interface, found) << '\n';
         }
@@ -55,7 +55,7 @@ int execute(const CliOptions& options) {
         throw std::runtime_error("no line of " + options.log + " looks like candump output");
     }
     if (options.json) {
-        std::cout << toJson(summary) << '\n';
+        std::cout << toLine(toJson(summary)) << '\n';
     } else {
         std::cout << toText(summary);
     }

@@ -103,4 +103,9 @@ nlohmann::json toJson(const Summary& summary) {
             {"notes", summary.notes}};
 }
 
+std::string toLine(const nlohmann::json& value) {
+    constexpr int kNoIndent = -1;
+    return value.dump(kNoIndent, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+
 }  // namespace canwhy

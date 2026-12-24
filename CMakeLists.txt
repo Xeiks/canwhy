@@ -15,6 +15,12 @@ if(CANWHY_SANITIZE)
     add_link_options(-fsanitize=address,undefined)
 endif()
 
+option(CANWHY_FUZZ "Build the fuzz targets, needs Clang" OFF)
+if(CANWHY_FUZZ)
+    add_compile_options(-fsanitize=fuzzer-no-link,address,undefined -fno-sanitize-recover=all -g)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
 add_library(canwhy_core
     src/address_claims.cpp
     src/analyzer.cpp
@@ -38,6 +44,13 @@ target_link_libraries(canwhy_core PUBLIC nlohmann_json::nlohmann_json)
 
 add_executable(canwhy src/main.cpp)
 target_link_libraries(canwhy PRIVATE canwhy_core)
+
+if(CANWHY_FUZZ)
+    foreach(target log_fuzz frames_fuzz)
+        add_executable(${target} fuzz/${target}.cpp)
+        target_link_libraries(${target} PRIVATE canwhy_core -fsanitize=fuzzer)
+    endforeach()
+endif()
 
 enable_testing()
 find_package(GTest REQUIRED)
@@ -86,3 +99,7 @@ add_cli_test(BadUsageFails [[$CANWHY --nonsense; test $? -eq 2]])
 add_cli_test(AMissingLogFails [[$CANWHY missing.log; test $? -eq 2]])
 add_cli_test(ADirectoryIsNoLog [[$CANWHY . 2>&1 | grep -F 'cannot read']])
 add_cli_test(SomethingElseIsNoLog [[$CANWHY ../CMakeLists.txt; test $? -eq 2]])
+add_cli_test(JsonSurvivesABrokenInterfaceName
+             [[printf '(1.0) \377 7E8#037F2231\n' | $CANWHY --json - | python3 -c '
+import json, sys
+assert json.loads(sys.stdin.readline())["interface"] == "\ufffd"']])

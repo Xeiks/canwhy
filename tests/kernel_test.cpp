@@ -43,7 +43,8 @@ class Random {
 
     template <typename Number>
     Number between(Number low, Number high) {
-        return static_cast<Number>(std::uniform_int_distribution<long>(low, high)(engine_));
+        return static_cast<Number>(
+            std::uniform_int_distribution<int>(static_cast<int>(low), static_cast<int>(high))(engine_));
     }
 
     Bytes bytes(std::size_t count) {
@@ -356,7 +357,7 @@ class KernelJ1939 : public testing::Test {
         std::vector<J1939Data> received;
         for (int round = 0; round < rounds; ++round) {
             for (std::size_t i = 0; i < kSenders; ++i) {
-                const std::uint32_t pgn = destination == J1939_NO_ADDR ? random_.between(0xF000, 0xFEFF) : 0xEF00;
+                const std::uint32_t pgn = destination == J1939_NO_ADDR ? random_.between(0xF000U, 0xFEFFU) : 0xEF00U;
                 const Bytes payload = random_.bytes(random_.between<std::size_t>(9, maxLength));
                 senders[i]->send(destination, pgn, payload);
                 sent.emplace_back(kFirstSender + i, destination, pgn, payload);
