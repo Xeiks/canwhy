@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ matrix.compiler }}, ${{ matrix.runner }}${{ matrix.sanitize == 'ON' && ', sanitizers' || '' }}
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: ubuntu-24.04, compiler: g++, sanitize: "OFF" }
+          - { runner: ubuntu-24.04, compiler: clang++, sanitize: "OFF" }
+          - { runner: ubuntu-24.04, compiler: g++, sanitize: "ON" }
+          - { runner: ubuntu-24.04-arm, compiler: g++, sanitize: "OFF" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build and test
+        run: >
+          ./dev.sh sh -euc '
+          cmake -S . -B /tmp/build -G Ninja
+          -DCMAKE_CXX_COMPILER=${{ matrix.compiler }} -DCANWHY_SANITIZE=${{ matrix.sanitize }};
+          cmake --build /tmp/build;
+          ctest --test-dir /tmp/build --timeout 60 --output-on-failure'
+
+  kernel:
+    name: compare with the Linux kernel
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./tests/kernel.sh
+
+  fuzz:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fuzz each target for a minute
+        run: >
+          ./dev.sh sh -euc '
+          cmake -S . -B /tmp/build -G Ninja -DCMAKE_CXX_COMPILER=clang++ -DCANWHY_FUZZ=ON;
+          cmake --build /tmp/build --target log_fuzz frames_fuzz;
+          cd /tmp;
+          /tmp/build/log_fuzz -max_total_time=60 -verbosity=0 -print_final_stats=1;
+          /tmp/build/frames_fuzz -max_total_time=60 -max_len=2200 -verbosity=0 -print_final_stats=1'
+
+  style:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: ./dev.sh sh -c 'clang-format --dry-run --Werror src/* tests/*.cpp tests/*.hpp fuzz/*'

@@ -94,7 +94,8 @@ objects = [json.loads(line) for line in sys.stdin]
 problems = sum(o.get("severity") == "problem" for o in objects)
 assert problems > 0 and objects[-1]["type"] == "summary" and objects[-1]["problems"] == problems']])
 add_cli_test(FollowsOtherIdentifiers
-             [[printf 'can0 6F1 [4] 03 22 F1 90\ncan0 612 [4] 03 7F 22 31\n' | $CANWHY --isotp 6F1:612 -; test $? -eq 1]])
+             [[printf 'can0 6F1 [4] 03 22 F1 90\ncan0 612 [4] 03 7F 22 31\n' | $CANWHY --isotp 6F1:612 -
+               test $? -eq 1]])
 add_cli_test(BadUsageFails [[$CANWHY --nonsense; test $? -eq 2]])
 add_cli_test(AMissingLogFails [[$CANWHY missing.log; test $? -eq 2]])
 add_cli_test(ADirectoryIsNoLog [[$CANWHY . 2>&1 | grep -F 'cannot read']])
@@ -103,3 +104,6 @@ add_cli_test(JsonSurvivesABrokenInterfaceName
              [[printf '(1.0) \377 7E8#037F2231\n' | $CANWHY --json - | python3 -c '
 import json, sys
 assert json.loads(sys.stdin.readline())["interface"] == "\ufffd"']])
+add_cli_test(TheReadmeShowsTheRealOutput
+             [[shown=$(sed -n '/^\$ canwhy examples/,/^```/p' ../README.md | sed '1d;$d')
+               test "$shown" = "$($CANWHY diagnostics.log)"]])
