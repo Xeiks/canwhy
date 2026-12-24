@@ -1,0 +1,32 @@
+cmake_minimum_required(VERSION 3.25)
+project(canwhy LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+if(NOT CMAKE_BUILD_TYPE)
+    set(CMAKE_BUILD_TYPE Release)
+endif()
+add_compile_options(-Wall -Wextra -Wpedantic -Wshadow -Wconversion -Werror)
+
+option(CANWHY_SANITIZE "Build with AddressSanitizer and UBSan" OFF)
+if(CANWHY_SANITIZE)
+    add_compile_options(-fsanitize=address,undefined -fno-sanitize-recover=all -fno-omit-frame-pointer)
+    add_link_options(-fsanitize=address,undefined)
+endif()
+
+add_library(canwhy_core
+    src/line_reader.cpp
+    src/log_line.cpp
+)
+target_include_directories(canwhy_core PUBLIC src)
+
+enable_testing()
+find_package(GTest REQUIRED)
+include(GoogleTest)
+add_executable(canwhy_tests
+    tests/line_reader_test.cpp
+    tests/log_line_test.cpp
+)
+target_link_libraries(canwhy_tests PRIVATE canwhy_core GTest::gtest_main)
+gtest_discover_tests(canwhy_tests)
