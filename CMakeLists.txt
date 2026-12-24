@@ -17,6 +17,8 @@ endif()
 
 add_library(canwhy_core
     src/address_claims.cpp
+    src/analyzer.cpp
+    src/bus.cpp
     src/iso_tp.cpp
     src/iso_tp_addresses.cpp
     src/j1939_id.cpp
@@ -35,6 +37,7 @@ find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(canwhy_tests
     tests/address_claims_test.cpp
+    tests/analyzer_test.cpp
     tests/iso_tp_addresses_test.cpp
     tests/iso_tp_test.cpp
     tests/j1939_transport_test.cpp
