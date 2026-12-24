@@ -55,6 +55,9 @@ add_executable(canwhy_tests
     tests/trouble_codes_test.cpp
     tests/uds_test.cpp
 )
+if(CMAKE_SYSTEM_NAME STREQUAL Linux)
+    target_sources(canwhy_tests PRIVATE tests/kernel_test.cpp tests/vcan.cpp)
+endif()
 target_link_libraries(canwhy_tests PRIVATE canwhy_core GTest::gtest_main)
 gtest_discover_tests(canwhy_tests)
 

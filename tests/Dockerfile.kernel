@@ -1,0 +1,7 @@
+# A kernel with CAN_ISOTP and CAN_J1939 sockets and what it takes to boot it. Those of containers often lack them.
+FROM canwhy-dev
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    linux-image-$(dpkg --print-architecture) virtme-ng qemu-system busybox-static binutils \
+    can-utils iproute2 kmod udev && rm -rf /var/lib/apt/lists/* \
+    && ln -sf /bin/busybox /usr/sbin/poweroff
