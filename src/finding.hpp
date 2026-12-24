@@ -36,6 +36,11 @@ inline constexpr std::string_view kOverflow = "isotp-overflow";
 inline constexpr std::string_view kNoAnswer = "uds-no-answer";
 inline constexpr std::string_view kNoAnswerAfterPending = "uds-no-answer-after-pending";
 inline constexpr std::string_view kNegativeResponse = "uds-negative-response";
+inline constexpr std::string_view kMissingPacket = "j1939-missing-packet";
+inline constexpr std::string_view kRepeatedPacket = "j1939-repeated-packet";
+inline constexpr std::string_view kTransportTimeout = "j1939-timeout";
+inline constexpr std::string_view kAborted = "j1939-aborted";
+inline constexpr std::string_view kReplaced = "j1939-replaced";
 inline constexpr std::string_view kRecordingEnds = "recording-ends";
 }  // namespace finding_kind
 

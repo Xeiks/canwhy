@@ -18,6 +18,8 @@ endif()
 add_library(canwhy_core
     src/iso_tp.cpp
     src/iso_tp_addresses.cpp
+    src/j1939_id.cpp
+    src/j1939_transport.cpp
     src/line_reader.cpp
     src/log_line.cpp
     src/text.cpp
@@ -32,6 +34,7 @@ include(GoogleTest)
 add_executable(canwhy_tests
     tests/iso_tp_addresses_test.cpp
     tests/iso_tp_test.cpp
+    tests/j1939_transport_test.cpp
     tests/line_reader_test.cpp
     tests/log_line_test.cpp
     tests/uds_test.cpp
