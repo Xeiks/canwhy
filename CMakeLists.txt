@@ -16,8 +16,10 @@ if(CANWHY_SANITIZE)
 endif()
 
 add_library(canwhy_core
+    src/iso_tp.cpp
     src/line_reader.cpp
     src/log_line.cpp
+    src/text.cpp
 )
 target_include_directories(canwhy_core PUBLIC src)
 
@@ -25,6 +27,7 @@ enable_testing()
 find_package(GTest REQUIRED)
 include(GoogleTest)
 add_executable(canwhy_tests
+    tests/iso_tp_test.cpp
     tests/line_reader_test.cpp
     tests/log_line_test.cpp
 )
